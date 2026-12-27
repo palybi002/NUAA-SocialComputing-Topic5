@@ -11,7 +11,7 @@
 
 | 交付内容 | 获取位置 | 适用场景与说明 |
 | :--- | :--- | :--- |
-| **🖥️ Windows 免安装独立软件版（`.exe`）** | 👉 前往 **[Releases 页面](https://github.com/palybi002/NUAA-SocialComputing-Topic5/releases/latest)** 下载 `PV-ThermoSeg-Windows-EXE版.zip` | 解压后直接双击 `PV-ThermoSeg.exe` 即可启动（内置 Win64 运行时、VC++ 库与 3 个 ONNX 模型，**无需安装 Python**） |
+| **🖥️ Windows 免安装独立软件版（`.exe`）** | 👉 前往 **[Releases 页面](https://github.com/palybi002/NUAA-SocialComputing-Topic5/releases/latest)** 下载 `PV-ThermoSeg-Windows-EXE.zip` | 解压后直接双击 `PV-ThermoSeg.exe` 即可启动（内置 Win64 运行时、VC++ 库与 3 个 ONNX 模型，**无需安装 Python**） |
 | **💻 全平台脚本源码版（Windows / Linux / macOS）** | 仓库目录 [`PV-ThermoSeg-全平台脚本版/`](./PV-ThermoSeg-全平台脚本版/) | 支持组员阅读/修改前后端源码、复现训练消融实验，或调用 NVIDIA CUDA GPU 极速推理 |
 | **📄 课程报告（Word 可编辑版，正文 1.5 万+ 字）** | [`选题5_基于无人机红外巡检成像的光伏板故障检测_课程报告.docx`](./选题5_基于无人机红外巡检成像的光伏板故障检测_课程报告.docx) | 已套用南航官方封面模板，含 6 张 300 DPI 学术图表与 6 张三线表；组员可直接下载填写学号、姓名与贡献度 |
 | **📘 软件详细使用说明** | [`使用说明.md`](./使用说明.md) | 双版本启动方法、界面交互功能（卷帘对比、微热斑局部放大、航次批巡检、工单导出）详解 |
@@ -56,7 +56,7 @@ cd NUAA-SocialComputing-Topic5/PV-ThermoSeg-全平台脚本版
 
 ## 🤝 小组成员协同修改流程
 
-1. **查看与运行**：组员可直接克隆仓库运行脚本版，或在 **Releases** 下载 `PV-ThermoSeg-Windows-EXE版.zip` 在 Windows 电脑双击演示。
+1. **查看与运行**：组员可直接克隆仓库运行脚本版，或在 **Releases** 下载 `PV-ThermoSeg-Windows-EXE.zip` 在 Windows 电脑双击演示。
 2. **添加组员编辑权限（Collaborators）**：仓库创建者在 GitHub 仓库页面点击 **`Settings` → `Collaborators` → `Add people`**，输入组员的 GitHub 用户名邀请加入后，组员即可直接 `git push` 提交代码与更新报告。
 3. **日常同步与提交**：
    ```bash
