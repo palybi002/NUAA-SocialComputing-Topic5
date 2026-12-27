@@ -1,0 +1,1561 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>PV-ThermoSeg Studio · 光伏无人机红外智能巡检系统</title>
+<style>
+  :root[data-theme="dark"] {
+    --bg-app: #070b14;
+    --bg-panel: #0d1424;
+    --bg-card: #111a2e;
+    --bg-card-hover: #16223b;
+    --bg-elevated: #192642;
+    --bg-input: #0a101d;
+    --border: rgba(148, 163, 184, 0.14);
+    --border-strong: rgba(56, 189, 248, 0.38);
+    --text: #f1f5f9;
+    --text-sec: #94a3b8;
+    --text-muted: #64748b;
+    --accent: #0ea5e9;
+    --accent-glow: rgba(14, 165, 233, 0.25);
+    --accent-2: #38bdf8;
+    --shadow: 0 10px 30px rgba(0, 0, 0, 0.38);
+    --viewport-bg: #05080f;
+    --table-stripe: rgba(255, 255, 255, 0.02);
+  }
+  :root[data-theme="light"] {
+    --bg-app: #f1f5f9;
+    --bg-panel: #ffffff;
+    --bg-card: #ffffff;
+    --bg-card-hover: #f8fafc;
+    --bg-elevated: #f1f5f9;
+    --bg-input: #f8fafc;
+    --border: #e2e8f0;
+    --border-strong: #0284c7;
+    --text: #0f172a;
+    --text-sec: #475569;
+    --text-muted: #64748b;
+    --accent: #0284c7;
+    --accent-glow: rgba(2, 132, 199, 0.16);
+    --accent-2: #0369a1;
+    --shadow: 0 6px 22px rgba(15, 23, 42, 0.06);
+    --viewport-bg: #0b1120;
+    --table-stripe: #f8fafc;
+  }
+
+  :root {
+    --l3: #f43f5e;
+    --l3-bg: rgba(244, 63, 94, 0.15);
+    --l2: #0ea5e9;
+    --l2-bg: rgba(14, 165, 233, 0.16);
+    --l1: #10b981;
+    --l1-bg: rgba(16, 185, 129, 0.15);
+    --amber: #f59e0b;
+  }
+
+  * { box-sizing: border-box; }
+  ::-webkit-scrollbar { width: 7px; height: 7px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); border-radius: 99px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.45); }
+
+  body {
+    margin: 0;
+    background: var(--bg-app);
+    color: var(--text);
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-size: 13.5px;
+    line-height: 1.5;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ================= TOP NAVIGATION COCKPIT BAR ================= */
+  .topbar {
+    height: 58px;
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border);
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    backdrop-filter: blur(12px);
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-logo {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 55%, #f97316 100%);
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 14px rgba(14, 165, 233, 0.35);
+    flex-shrink: 0;
+  }
+  .brand-title { font-size: 15.5px; font-weight: 700; letter-spacing: 0.2px; display: flex; align-items: center; gap: 8px; }
+  .brand-ver {
+    font-size: 10.5px; font-weight: 700; padding: 1px 7px; border-radius: 99px;
+    background: var(--accent-glow); color: var(--accent-2); border: 1px solid var(--border-strong);
+  }
+  .brand-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 1px; }
+
+  .nav-pills {
+    display: flex; gap: 6px; background: var(--bg-input); padding: 4px;
+    border-radius: 11px; border: 1px solid var(--border);
+  }
+  .nav-tab {
+    border: none; background: transparent; color: var(--text-sec);
+    padding: 7px 16px; border-radius: 8px; font-size: 13px; font-weight: 600;
+    cursor: pointer; display: flex; align-items: center; gap: 7px; transition: all 0.18s;
+  }
+  .nav-tab:hover { color: var(--text); }
+  .nav-tab.active {
+    background: linear-gradient(135deg, #0284c7, #0ea5e9);
+    color: #ffffff;
+    box-shadow: 0 3px 12px rgba(14, 165, 233, 0.32);
+  }
+
+  .top-actions { display: flex; align-items: center; gap: 10px; }
+  .telemetry-pill {
+    display: flex; align-items: center; gap: 7px;
+    padding: 5px 12px; border-radius: 99px; font-size: 12px; font-weight: 600;
+    background: rgba(16, 185, 129, 0.12); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.28);
+  }
+  [data-theme="light"] .telemetry-pill { color: #059669; background: rgba(16, 185, 129, 0.1); }
+  .pulse-dot {
+    width: 8px; height: 8px; border-radius: 50%; background: #10b981;
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.65); }
+    70% { box-shadow: 0 0 0 7px rgba(16, 185, 129, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+  }
+  .icon-btn {
+    border: 1px solid var(--border); background: var(--bg-card); color: var(--text-sec);
+    padding: 6px 11px; border-radius: 9px; cursor: pointer; font-size: 12.5px; font-weight: 600;
+    display: inline-flex; align-items: center; gap: 6px; transition: 0.15s;
+  }
+  .icon-btn:hover { border-color: var(--border-strong); color: var(--text); background: var(--bg-card-hover); }
+
+  /* ================= WORKSPACE GRID ================= */
+  .workspace {
+    display: grid;
+    grid-template-columns: 312px 1fr;
+    flex: 1;
+    min-height: calc(100vh - 58px);
+  }
+
+  /* ================= LEFT CONTROL DOCK ================= */
+  .dock {
+    background: var(--bg-panel);
+    border-right: 1px solid var(--border);
+    padding: 16px 15px 28px;
+    overflow-y: auto;
+    height: calc(100vh - 58px);
+    position: sticky;
+    top: 58px;
+  }
+  .dock-sec { margin-bottom: 18px; }
+  .dock-title {
+    font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.7px;
+    color: var(--text-muted); margin: 0 0 10px; display: flex; align-items: center; justify-content: space-between;
+  }
+
+  /* Visual Model Selector Cards */
+  .model-cards { display: flex; flex-direction: column; gap: 8px; }
+  .m-card {
+    background: var(--bg-card); border: 1.5px solid var(--border); border-radius: 11px;
+    padding: 10px 12px; cursor: pointer; transition: all 0.16s; position: relative;
+  }
+  .m-card:hover { background: var(--bg-card-hover); border-color: rgba(56, 189, 248, 0.35); }
+  .m-card.selected {
+    border-color: var(--accent);
+    background: linear-gradient(135deg, var(--accent-glow), var(--bg-card));
+    box-shadow: 0 4px 16px var(--accent-glow);
+  }
+  .m-card-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .m-name { font-weight: 700; font-size: 13px; color: var(--text); display: flex; align-items: center; gap: 6px; }
+  .m-radio {
+    width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--text-muted);
+    display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .m-card.selected .m-radio { border-color: var(--accent); }
+  .m-card.selected .m-radio::after {
+    content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent);
+  }
+  .m-size {
+    font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 6px;
+    background: var(--bg-elevated); color: var(--text-sec);
+  }
+  .m-sub { font-size: 11.5px; color: var(--text-sec); margin-top: 4px; display: flex; justify-content: space-between; gap: 6px; }
+  .m-badge-rec { color: #38bdf8; font-weight: 700; white-space: nowrap; }
+  [data-theme="light"] .m-badge-rec { color: #0284c7; }
+  .model-intro-box {
+    margin-top: 9px; padding: 9px 11px; border-radius: 10px;
+    background: var(--bg-input); border: 1px solid var(--border-strong);
+    font-size: 11.5px; line-height: 1.55; color: var(--text-sec);
+  }
+  .model-intro-box b { color: var(--accent-2); }
+
+  /* Segmented Control */
+  .seg-ctrl {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+    background: var(--bg-input); padding: 3px; border-radius: 9px; border: 1px solid var(--border);
+  }
+  .seg-ctrl.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+  .seg-btn {
+    border: none; background: transparent; color: var(--text-sec); font-size: 12px; font-weight: 600;
+    padding: 6px 8px; border-radius: 7px; cursor: pointer; transition: 0.15s; text-align: center;
+  }
+  .seg-btn:hover { color: var(--text); }
+  .seg-btn.active { background: var(--bg-elevated); color: var(--accent-2); box-shadow: 0 1px 4px rgba(0,0,0,0.2); border: 1px solid var(--border-strong); }
+
+  .ctrl-row { margin-top: 11px; }
+  .ctrl-lbl { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-sec); margin-bottom: 5px; }
+  .val-chip {
+    font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 11.5px; font-weight: 700;
+    color: var(--accent-2); background: var(--accent-glow); padding: 0 7px; border-radius: 5px;
+  }
+  input[type="range"] {
+    -webkit-appearance: none; appearance: none; width: 100%; height: 5px;
+    background: var(--bg-elevated); border-radius: 99px; outline: none;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 15px; height: 15px; border-radius: 50%;
+    background: var(--accent); cursor: pointer; border: 2px solid #fff;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.35);
+  }
+
+  /* Modern Toggle Switch */
+  .switch-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 6px 0; font-size: 12.5px; color: var(--text-sec); cursor: pointer;
+  }
+  .switch-row:hover { color: var(--text); }
+  .switch { position: relative; width: 36px; height: 20px; flex-shrink: 0; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider-tog {
+    position: absolute; inset: 0; background: var(--bg-elevated); border: 1px solid var(--border);
+    border-radius: 99px; transition: 0.2s;
+  }
+  .slider-tog::before {
+    content: ""; position: absolute; height: 14px; width: 14px; left: 2px; bottom: 2px;
+    background: #94a3b8; border-radius: 50%; transition: 0.2s;
+  }
+  .switch input:checked + .slider-tog { background: var(--accent); border-color: var(--accent); }
+  .switch input:checked + .slider-tog::before { transform: translateX(16px); background: #fff; }
+
+  .temp-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .num-box {
+    background: var(--bg-input); border: 1px solid var(--border); border-radius: 8px;
+    padding: 6px 9px; color: var(--text); width: 100%; font-size: 12.5px; font-weight: 600;
+  }
+  .ironbow-bar {
+    height: 8px; border-radius: 99px; margin-top: 8px;
+    background: linear-gradient(90deg, #090024 0%, #580094 26%, #de4230 54%, #f88c00 72%, #ffd20a 88%, #ffffff 100%);
+    border: 1px solid var(--border);
+  }
+  .ironbow-scale { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--text-muted); margin-top: 3px; }
+
+  .legend-card {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px 12px; font-size: 11.5px; color: var(--text-sec);
+  }
+  .leg-item { display: flex; align-items: center; gap: 8px; margin-top: 5px; }
+  .leg-dot { width: 9px; height: 9px; border-radius: 3px; flex-shrink: 0; }
+
+  /* ================= MAIN CONTENT STAGE ================= */
+  .stage { padding: 18px 22px 40px; overflow-x: hidden; max-width: 1520px; width: 100%; margin: 0 auto; }
+  .view-panel { display: none; }
+  .view-panel.active { display: block; animation: fadeIn 0.2s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .card {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 16px 18px; margin-bottom: 16px; box-shadow: var(--shadow);
+  }
+  .card-hdr {
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 10px; margin-bottom: 13px;
+  }
+  .card-title { font-size: 14.5px; font-weight: 700; margin: 0; display: flex; align-items: center; gap: 8px; }
+
+  /* Source Selector Bar + Dropzone */
+  .source-bar {
+    display: grid; grid-template-columns: 1.35fr 1fr auto; gap: 12px; align-items: stretch;
+  }
+  .sample-picker {
+    display: grid; grid-template-columns: 1fr 1.25fr; gap: 8px;
+    background: var(--bg-input); border: 1px solid var(--border); border-radius: 11px; padding: 10px 12px;
+  }
+  .field-mini label { display: block; font-size: 11px; color: var(--text-muted); font-weight: 600; margin-bottom: 4px; }
+  .select-styled {
+    width: 100%; background: var(--bg-card); color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 7px 10px; font-size: 12.5px; outline: none;
+  }
+  .select-styled:focus { border-color: var(--accent); }
+
+  .dropzone {
+    border: 1.5px dashed rgba(56, 189, 248, 0.38); background: var(--bg-input);
+    border-radius: 11px; padding: 8px 14px; display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; cursor: pointer; transition: 0.18s;
+  }
+  .dropzone:hover, .dropzone.dragover {
+    border-color: var(--accent); background: var(--accent-glow);
+  }
+  .dz-info { display: flex; align-items: center; gap: 10px; overflow: hidden; }
+  .dz-icon {
+    width: 34px; height: 34px; border-radius: 9px; background: var(--accent-glow); color: var(--accent-2);
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 16px;
+  }
+  .dz-title { font-size: 12.5px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dz-sub { font-size: 11px; color: var(--text-muted); }
+
+  .btn-cta {
+    border: none; border-radius: 11px; padding: 0 22px; font-size: 14px; font-weight: 700;
+    color: #fff; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    background: linear-gradient(135deg, #0284c7 0%, #0ea5e9 55%, #38bdf8 100%);
+    box-shadow: 0 4px 16px rgba(14, 165, 233, 0.35); transition: all 0.18s; min-height: 44px;
+    white-space: nowrap;
+  }
+  .btn-cta:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(14, 165, 233, 0.5); }
+  .btn-cta:disabled { opacity: 0.55; cursor: wait; transform: none; }
+
+  .btn-ghost {
+    border: 1px solid var(--border); background: var(--bg-elevated); color: var(--text);
+    border-radius: 8px; padding: 7px 13px; font-size: 12.5px; font-weight: 600;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: 0.15s;
+  }
+  .btn-ghost:hover { border-color: var(--border-strong); background: var(--bg-card-hover); }
+
+  /* ================= KPI TELEMETRY CARDS ================= */
+  .kpi-strip {
+    display: grid; grid-template-columns: 1.15fr 1fr 1fr 1fr 1fr; gap: 12px; margin-bottom: 16px;
+  }
+  .kpi-card {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: 13px;
+    padding: 13px 15px; box-shadow: var(--shadow); position: relative; overflow: hidden;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .kpi-card::before {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2.5px;
+    background: var(--kpi-accent, var(--accent)); opacity: 0.85;
+  }
+  .kpi-lbl { font-size: 11.5px; color: var(--text-muted); font-weight: 600; }
+  .kpi-num { font-size: 23px; font-weight: 800; margin: 2px 0; letter-spacing: -0.3px; }
+  .kpi-sub { font-size: 11px; color: var(--text-sec); }
+  .sev-mini-bar {
+    height: 6px; width: 100%; background: var(--bg-elevated); border-radius: 99px;
+    overflow: hidden; display: flex; margin-top: 6px;
+  }
+
+  /* ================= INTERACTIVE VIEWPORT (SPLIT CURTAIN + DUAL + FOCUS) ================= */
+  .viewport-shell {
+    position: relative; background: var(--viewport-bg); border-radius: 12px;
+    border: 1px solid rgba(56, 189, 248, 0.22); overflow: hidden;
+  }
+  .compare-stage {
+    position: relative; width: 100%; height: 560px; user-select: none; overflow: hidden;
+    background: radial-gradient(circle at center, #111827 0%, #05080f 100%);
+  }
+  .compare-stage img {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none;
+  }
+  .compare-top {
+    clip-path: inset(0 calc(100% - 50%) 0 0);
+  }
+  .compare-handle {
+    position: absolute; top: 0; bottom: 0; left: 50%; width: 2px;
+    background: #38bdf8; box-shadow: 0 0 12px rgba(56, 189, 248, 0.9);
+    cursor: ew-resize; z-index: 10; transform: translateX(-50%);
+  }
+  .compare-knob {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: 38px; height: 38px; border-radius: 50%;
+    background: rgba(15, 23, 42, 0.9); border: 2px solid #38bdf8; color: #38bdf8;
+    display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.6);
+  }
+  .corner-badge {
+    position: absolute; top: 12px; padding: 4px 11px; border-radius: 8px;
+    font-size: 11.5px; font-weight: 700; background: rgba(15, 23, 42, 0.82);
+    color: #e2e8f0; border: 1px solid rgba(148, 163, 184, 0.25); z-index: 8; backdrop-filter: blur(6px);
+  }
+  .corner-left { left: 12px; }
+  .corner-right { right: 12px; border-color: rgba(56, 189, 248, 0.45); color: #7dd3fc; }
+
+  .dual-stage {
+    display: none; grid-template-columns: 1fr 1fr; gap: 2px; background: #1e293b;
+  }
+  .dual-pane { position: relative; background: var(--viewport-bg); height: 500px; }
+  .dual-pane img { width: 100%; height: 100%; object-fit: contain; cursor: zoom-in; display: block; }
+
+  .focus-stage { display: none; position: relative; height: 560px; background: var(--viewport-bg); }
+  .focus-stage img { width: 100%; height: 100%; object-fit: contain; cursor: zoom-in; display: block; }
+
+  .viewport-foot {
+    padding: 9px 14px; background: #0a101e; color: #94a3b8; font-size: 12px;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    border-top: 1px solid rgba(148, 163, 184, 0.14);
+  }
+
+  /* Scanning animation overlay */
+  .scan-overlay {
+    display: none; position: absolute; inset: 0; background: rgba(7, 11, 20, 0.68);
+    z-index: 25; align-items: center; justify-content: center; flex-direction: column; gap: 12px;
+    backdrop-filter: blur(3px); color: #7dd3fc; font-weight: 700;
+  }
+  .scan-overlay.active { display: flex; }
+  .spinner {
+    width: 38px; height: 38px; border: 3px solid rgba(56, 189, 248, 0.2);
+    border-top-color: #38bdf8; border-radius: 50%; animation: spin 0.75s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ================= FILTER PILLS & MICRO-HOTSPOT MAGNIFIER CARDS ================= */
+  .filter-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+  .f-pill {
+    border: 1px solid var(--border); background: var(--bg-input); color: var(--text-sec);
+    padding: 5px 12px; border-radius: 99px; font-size: 12px; font-weight: 700; cursor: pointer; transition: 0.15s;
+  }
+  .f-pill:hover { border-color: var(--border-strong); color: var(--text); }
+  .f-pill.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+  .crops-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .crop-card {
+    background: var(--bg-input); border: 1px solid var(--border); border-radius: 11px;
+    overflow: hidden; cursor: pointer; transition: all 0.16s;
+  }
+  .crop-card:hover { transform: translateY(-2px); border-color: var(--border-strong); box-shadow: 0 6px 18px rgba(0,0,0,0.28); }
+  .crop-card img { width: 100%; display: block; aspect-ratio: 2 / 1; object-fit: cover; background: #05080f; }
+  .crop-body { padding: 9px 11px; }
+  .crop-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+  .crop-sub { font-size: 11.5px; color: var(--text-sec); display: flex; justify-content: space-between; }
+
+  /* ================= WORK-ORDER TABLE ================= */
+  .table-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; font-size: 12.8px; }
+  th, td { padding: 10px 11px; text-align: left; border-bottom: 1px solid var(--border); }
+  th { background: var(--bg-input); color: var(--text-sec); font-weight: 700; font-size: 11.8px; white-space: nowrap; }
+  tbody tr:nth-child(even) td { background: var(--table-stripe); }
+  tbody tr { transition: 0.12s; cursor: pointer; }
+  tbody tr:hover td { background: var(--accent-glow); }
+
+  .sev-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 2px 9px; border-radius: 99px; font-size: 11.5px; font-weight: 700; white-space: nowrap;
+  }
+  .sev-L3 { background: var(--l3-bg); color: #fb7185; border: 1px solid rgba(244, 63, 94, 0.4); }
+  .sev-L2 { background: var(--l2-bg); color: #38bdf8; border: 1px solid rgba(14, 165, 233, 0.4); }
+  .sev-L1 { background: var(--l1-bg); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); }
+  [data-theme="light"] .sev-L3 { color: #e11d48; }
+  [data-theme="light"] .sev-L2 { color: #0284c7; }
+  [data-theme="light"] .sev-L1 { color: #059669; }
+
+  /* ================= BATCH DASHBOARD ================= */
+  .chart-grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 16px; margin-bottom: 16px; }
+  .gallery-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .risk-card {
+    background: var(--bg-input); border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+    transition: 0.16s;
+  }
+  .risk-card:hover { border-color: var(--border-strong); transform: translateY(-2px); }
+  .risk-card img { width: 100%; height: 220px; object-fit: cover; display: block; cursor: zoom-in; background: #05080f; }
+  .risk-foot {
+    padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+
+  /* ================= MODAL & TOAST ================= */
+  .modal {
+    display: none; position: fixed; inset: 0; background: rgba(3, 7, 18, 0.86);
+    z-index: 1000; align-items: center; justify-content: center; padding: 24px; backdrop-filter: blur(6px);
+  }
+  .modal.open { display: flex; }
+  .modal-img { max-width: 94vw; max-height: 90vh; border-radius: 12px; box-shadow: 0 20px 50px rgba(0,0,0,0.7); border: 1px solid var(--border); }
+
+  .detail-dialog {
+    background: var(--bg-card); border: 1px solid var(--border-strong); border-radius: 16px;
+    max-width: 660px; width: 100%; padding: 20px 22px; box-shadow: 0 25px 60px rgba(0,0,0,0.7);
+  }
+  .detail-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 14px 0; }
+  .d-stat { background: var(--bg-input); border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; }
+  .d-stat .k { font-size: 11px; color: var(--text-muted); }
+  .d-stat .v { font-size: 16px; font-weight: 700; margin-top: 2px; }
+
+  .toast {
+    position: fixed; bottom: 22px; right: 22px; z-index: 1200;
+    background: var(--bg-elevated); color: var(--text); border: 1px solid var(--border-strong);
+    padding: 10px 16px; border-radius: 10px; font-size: 13px; font-weight: 600;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.45); opacity: 0; transform: translateY(10px);
+    pointer-events: none; transition: 0.22s;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 1180px) {
+    .workspace { grid-template-columns: 1fr; }
+    .dock { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--border); }
+    .source-bar { grid-template-columns: 1fr; }
+    .kpi-strip { grid-template-columns: repeat(2, 1fr); }
+    .crops-grid { grid-template-columns: repeat(2, 1fr); }
+    .chart-grid, .gallery-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= TOP COCKPIT BAR ================= -->
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-logo">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+      </svg>
+    </div>
+    <div>
+      <div class="brand-title">PV-ThermoSeg Studio <span class="brand-ver">v2.3</span></div>
+      <div class="brand-sub">无人机光伏红外热成像智能巡检与工单诊断系统</div>
+    </div>
+  </div>
+
+  <nav class="nav-pills">
+    <button class="nav-tab active" data-view="view-single">
+      <span>🎯</span> 单帧精细诊断
+    </button>
+    <button class="nav-tab" data-view="view-batch">
+      <span>🛰️</span> 航次批量巡检
+    </button>
+  </nav>
+
+  <div class="top-actions">
+    <div class="telemetry-pill">
+      <span class="pulse-dot"></span>
+      <span id="deviceBadge">引擎初始化中...</span>
+    </div>
+    <button class="icon-btn" id="themeToggle" onclick="toggleTheme()" title="切换深色/明亮界面">
+      <span id="themeIcon">☀️</span> <span id="themeText">明亮模式</span>
+    </button>
+  </div>
+</header>
+
+<div class="workspace">
+  <!-- ================= LEFT CONTROL DOCK ================= -->
+  <aside class="dock">
+    <div class="dock-sec">
+      <div class="dock-title">
+        <span>🧠 模型选择 (Ours vs 基线)</span>
+        <span id="modelCountTag" style="color:var(--accent-2);">3 模型就绪</span>
+      </div>
+      <div id="modelCards" class="model-cards"></div>
+      <div id="modelIntroBox" class="model-intro-box">正在加载模型说明...</div>
+    </div>
+
+    <div class="dock-sec">
+      <div class="dock-title"><span>⚡ 推理策略与分辨率</span></div>
+      <div class="seg-ctrl" id="modeSeg">
+        <button class="seg-btn active" data-val="full">全图高速直推</button>
+        <button class="seg-btn" data-val="sahi">SAHI 切片增强</button>
+      </div>
+
+      <div class="ctrl-row">
+        <div class="ctrl-lbl"><span>输入网络分辨率</span></div>
+        <div class="seg-ctrl cols-3" id="resSeg">
+          <button class="seg-btn active" data-val="1280">1280 高清</button>
+          <button class="seg-btn" data-val="960">960 均衡</button>
+          <button class="seg-btn" data-val="640">640 极速</button>
+        </div>
+      </div>
+
+      <div class="ctrl-row">
+        <div class="ctrl-lbl"><span>置信度阈值 (Confidence)</span><span class="val-chip" id="confVal">0.25</span></div>
+        <input type="range" id="conf" min="0.10" max="0.80" step="0.05" value="0.25"/>
+      </div>
+
+      <div class="ctrl-row">
+        <div class="ctrl-lbl"><span>重叠抑制阈值 (NMS IoU)</span><span class="val-chip" id="iouVal">0.45</span></div>
+        <input type="range" id="iou" min="0.20" max="0.80" step="0.05" value="0.45"/>
+      </div>
+
+      <div style="margin-top:8px;">
+        <label class="switch-row">
+          <span>雾霾/阴天对比度增强 (CLAHE)</span>
+          <span class="switch"><input type="checkbox" id="useClahe"/><span class="slider-tog"></span></span>
+        </label>
+      </div>
+    </div>
+
+    <div class="dock-sec">
+      <div class="dock-title"><span>🌡️ 铁红热力标定与图层</span></div>
+      <div class="temp-inputs">
+        <div class="field-mini">
+          <label>环境基准底温 (°C)</label>
+          <input type="number" id="tMin" class="num-box" value="20" min="-20" max="60"/>
+        </div>
+        <div class="field-mini">
+          <label>场景峰值标定 (°C)</label>
+          <input type="number" id="tMax" class="num-box" value="85" min="40" max="150"/>
+        </div>
+      </div>
+      <div class="ironbow-bar"></div>
+      <div class="ironbow-scale"><span id="scaleMin">20°C 低温背景</span><span>组件常态</span><span id="scaleMax">85°C 热斑核心</span></div>
+
+      <div style="margin-top:10px;">
+        <label class="switch-row">
+          <span>绘制像素级分割掩码</span>
+          <span class="switch"><input type="checkbox" id="showMasks" checked/><span class="slider-tog"></span></span>
+        </label>
+        <label class="switch-row">
+          <span>绘制目标边界定位框</span>
+          <span class="switch"><input type="checkbox" id="showBoxes" checked/><span class="slider-tog"></span></span>
+        </label>
+        <label class="switch-row">
+          <span>叠加温升与等级标签</span>
+          <span class="switch"><input type="checkbox" id="showLabels" checked/><span class="slider-tog"></span></span>
+        </label>
+      </div>
+    </div>
+
+    <div class="legend-card">
+      <div style="font-weight:700;color:var(--text);margin-bottom:4px;">IEC 62446-3 热斑告警分级</div>
+      <div class="leg-item"><span class="leg-dot" style="background:var(--l3);"></span><span><b>L3 高危</b> · ΔT≥16°C 疑似二极管/严重热斑</span></div>
+      <div class="leg-item"><span class="leg-dot" style="background:var(--l2);"></span><span><b>L2 中危</b> · ΔT≥8°C 疑似隐裂/局部遮挡</span></div>
+      <div class="leg-item"><span class="leg-dot" style="background:var(--l1);"></span><span><b>L1 轻度</b> · 轻微局部温升，持续巡检跟踪</span></div>
+    </div>
+  </aside>
+
+  <!-- ================= MAIN CONTENT STAGE ================= -->
+  <main class="stage">
+
+    <!-- ================= VIEW 1: SINGLE FRAME INSPECTOR ================= -->
+    <section id="view-single" class="view-panel active">
+      <div class="card" style="padding:13px 16px;">
+        <div class="source-bar">
+          <div class="sample-picker">
+            <div class="field-mini">
+              <label>内置无人机巡检样本库</label>
+              <select id="sampleSplit" class="select-styled"></select>
+            </div>
+            <div class="field-mini">
+              <label>选择航拍红外帧</label>
+              <select id="sampleFile" class="select-styled"></select>
+            </div>
+          </div>
+
+          <div class="dropzone" id="singleDropzone" onclick="$('uploadFile').click()">
+            <input type="file" id="uploadFile" accept="image/jpeg,image/png" style="display:none;"/>
+            <div class="dz-info">
+              <div class="dz-icon">📤</div>
+              <div style="overflow:hidden;">
+                <div class="dz-title" id="uploadLabel">导入本地红外图像（点击或拖拽至此）</div>
+                <div class="dz-sub">支持 DJI / FLIR 红外 JPG、PNG 图像</div>
+              </div>
+            </div>
+            <button id="btnClearUpload" class="btn-ghost" style="display:none;padding:4px 9px;font-size:11.5px;" onclick="event.stopPropagation();clearSingleUpload();">清除</button>
+          </div>
+
+          <button id="btnRunSingle" class="btn-cta" onclick="runSinglePredict()">
+            <span>⚡</span> 立即智能诊断
+          </button>
+        </div>
+      </div>
+
+      <!-- KPI Telemetry Strip -->
+      <div id="singleKpis" class="kpi-strip"></div>
+
+      <!-- Interactive Visual Inspection Viewport -->
+      <div class="card" style="padding:14px 16px;">
+        <div class="card-hdr" style="margin-bottom:11px;">
+          <div>
+            <h3 class="card-title">🔭 红外热成像实例分割检视舱</h3>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div class="seg-ctrl cols-3" id="viewModeSeg" style="min-width:270px;">
+              <button class="seg-btn active" data-vmode="split">🔀 卷帘对比</button>
+              <button class="seg-btn" data-vmode="dual">🖼️ 双屏并排</button>
+              <button class="seg-btn" data-vmode="focus">🎯 标注大图</button>
+            </div>
+            <button class="btn-ghost" onclick="openModal($('imgOverlay').src)">🔍 全屏检视</button>
+          </div>
+        </div>
+
+        <div class="viewport-shell">
+          <div id="scanOverlay" class="scan-overlay">
+            <div class="spinner"></div>
+            <div>正在执行微热斑实例分割与热力学温升解算...</div>
+          </div>
+
+          <!-- Mode 1: Split Curtain Comparison -->
+          <div id="stageSplit" class="compare-stage">
+            <img id="splitOverlay" alt="AI分割图层"/>
+            <img id="splitOriginal" class="compare-top" alt="原始红外图层"/>
+            <div class="corner-badge corner-left">原始红外热图</div>
+            <div class="corner-badge corner-right">AI 实例分割与温升诊断</div>
+            <div id="compareHandle" class="compare-handle">
+              <div class="compare-knob">⇆</div>
+            </div>
+          </div>
+
+          <!-- Mode 2: Dual Side-by-Side -->
+          <div id="stageDual" class="dual-stage">
+            <div class="dual-pane">
+              <span class="corner-badge corner-left">原始红外热图</span>
+              <img id="imgOriginal" onclick="openModal(this.src)" alt="原始图"/>
+            </div>
+            <div class="dual-pane">
+              <span class="corner-badge corner-right">AI 实例分割结果</span>
+              <img id="imgOverlay" onclick="openModal(this.src)" alt="分割图"/>
+            </div>
+          </div>
+
+          <!-- Mode 3: Single Overlay Focus -->
+          <div id="stageFocus" class="focus-stage">
+            <span class="corner-badge corner-right">AI 实例分割与严重度标注（点击放大）</span>
+            <img id="focusOverlay" onclick="openModal(this.src)" alt="标注大图"/>
+          </div>
+
+          <div class="viewport-foot">
+            <span id="vpMetaLeft">等待载入图像...</span>
+            <span id="vpMetaRight">左右拖动蓝色分割线可实时比对原图与热斑掩码</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Micro-Hotspot Magnifier Inspector -->
+      <div id="cropsCard" class="card" style="display:none;">
+        <div class="card-hdr">
+          <h3 class="card-title">🔬 微热斑 1:1 局部放大与热梯度复核 <span style="font-size:12px;font-weight:500;color:var(--text-muted);">（左：原图+分割多边形 ｜ 右：局部归一化热场梯度，点击卡片查看详情）</span></h3>
+          <div id="sevFilterBar" class="filter-pills"></div>
+        </div>
+        <div id="cropsGrid" class="crops-grid"></div>
+      </div>
+
+      <!-- Work-Order Table & Exports -->
+      <div class="card">
+        <div class="card-hdr">
+          <h3 class="card-title">📋 热斑故障诊断清单与运维检修工单</h3>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn-ghost" onclick="previewHtmlReport()">🖨️ 预览/打印报告</button>
+            <button class="btn-ghost" onclick="downloadReport('html')">📄 导出 HTML 报告</button>
+            <button class="btn-ghost" onclick="downloadReport('csv')">📊 导出 Excel/CSV 工单</button>
+            <button class="btn-ghost" onclick="downloadReport('json')">🧩 导出 JSON</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>编号</th><th>告警等级</th><th>故障空间形态</th><th>置信度</th>
+                <th>热斑像素面积</th><th>峰值估算温度</th><th>局部相对温升 / Z值</th><th>运维处置建议</th>
+              </tr>
+            </thead>
+            <tbody id="hotspotTbody">
+              <tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:26px;">点击上方「立即智能诊断」生成热斑分割与工单明细</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= VIEW 2: BATCH PATROL DASHBOARD ================= -->
+    <section id="view-batch" class="view-panel">
+      <div class="card" style="padding:14px 16px;">
+        <div class="source-bar">
+          <div class="sample-picker">
+            <div class="field-mini">
+              <label>巡检数据来源</label>
+              <select id="batchSourceMode" class="select-styled" onchange="toggleBatchSource()">
+                <option value="builtin">内置无人机巡检航次</option>
+                <option value="upload">导入本地多张航拍热图</option>
+              </select>
+            </div>
+            <div class="field-mini" id="batchBuiltinWrap">
+              <label>选择巡检航次批次</label>
+              <select id="batchSplit" class="select-styled">
+                <option value="val">标准电站巡检航次（12 帧 1280×1280）</option>
+                <option value="val2">跨高度多视角航次（10 帧）</option>
+                <option value="val3">低空组件特写航次（4 帧）</option>
+              </select>
+            </div>
+            <div class="field-mini" id="batchUploadInfo" style="display:none;">
+              <label>已选本地图像数量</label>
+              <div id="batchFileCount" style="padding:7px 10px;font-weight:700;color:var(--accent-2);">尚未选择文件</div>
+            </div>
+          </div>
+
+          <div class="dropzone" id="batchDropzone" onclick="$('batchUploadFiles').click()">
+            <input type="file" id="batchUploadFiles" accept="image/jpeg,image/png" multiple style="display:none;"/>
+            <div class="dz-info">
+              <div class="dz-icon">🗂️</div>
+              <div>
+                <div class="dz-title" id="batchDropTitle">批量导入本地多张红外图（支持多选 / 拖拽）</div>
+                <div class="dz-sub">支持按住 Ctrl / Shift 批量选择多张航拍图（单次最多 50 张）</div>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:8px;">
+            <button id="btnRunBatch" class="btn-cta" onclick="runBatchPredict()">🛰️ 启动航次巡检</button>
+            <button id="btnBatchCsv" class="btn-ghost" style="display:none;" onclick="downloadBatchCsv()">📊 导出总工单 CSV</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="batchKpis" class="kpi-strip"></div>
+
+      <div id="batchChartsRow" class="chart-grid" style="display:none;">
+        <div class="card" style="margin:0;">
+          <div class="card-hdr"><h3 class="card-title">📊 航次故障等级构成</h3></div>
+          <div id="batchPieSvg"></div>
+        </div>
+        <div class="card" style="margin:0;">
+          <div class="card-hdr"><h3 class="card-title">📈 逐帧热斑检出趋势</h3></div>
+          <div id="batchBarSvg"></div>
+        </div>
+      </div>
+
+      <div id="batchGalleryCard" class="card" style="display:none;">
+        <div class="card-hdr">
+          <h3 class="card-title">🔥 高风险航拍帧优先复核队列 <span style="font-size:12px;font-weight:500;color:var(--text-muted);">（按组件健康分升序排列，可一键切入单帧卷帘精查）</span></h3>
+        </div>
+        <div id="batchGallery" class="gallery-grid"></div>
+      </div>
+
+      <div id="batchTableCard" class="card" style="display:none;">
+        <div class="card-hdr"><h3 class="card-title">📑 航次逐帧诊断总表</h3></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>序号</th><th>航拍文件名</th><th>健康评分</th><th>风险评估</th><th>热斑总数</th><th>L3 高危</th><th>L2 中危</th><th>L1 轻度</th><th>最大温升</th><th>单帧耗时</th></tr>
+            </thead>
+            <tbody id="batchTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- Fullscreen Image Modal -->
+<div id="imgModal" class="modal" onclick="this.classList.remove('open')">
+  <img id="modalImg" class="modal-img" src="" alt="全屏预览"/>
+</div>
+
+<!-- Hotspot Detail Inspector Modal -->
+<div id="detailModal" class="modal" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="detail-dialog" id="detailContent"></div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+let catalogModels = {};
+let selectedModelKey = "pv_tinyseg";
+let inferModeVal = "full";
+let imgszVal = "1280";
+let viewModeVal = "split";
+let activeSevFilter = "ALL";
+let sampleGroups = [];
+let lastSingleResponse = null;
+let lastBatchCsv = "";
+
+const $ = (id) => document.getElementById(id);
+
+function showToast(msg) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(showToast._timer);
+  showToast._timer = setTimeout(() => t.classList.remove("show"), 2400);
+}
+
+function toggleTheme() {
+  const root = document.documentElement;
+  const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+  root.setAttribute("data-theme", next);
+  $("themeIcon").textContent = next === "dark" ? "☀️" : "🌙";
+  $("themeText").textContent = next === "dark" ? "明亮模式" : "深色巡检舱";
+  if (lastSingleResponse) renderSingleResult(lastSingleResponse);
+}
+
+function openModal(src) {
+  if (!src) return;
+  $("modalImg").src = src;
+  $("imgModal").classList.add("open");
+}
+
+/* Navigation Tabs */
+document.querySelectorAll(".nav-tab").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".nav-tab").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".view-panel").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    $(btn.dataset.view).classList.add("active");
+  });
+});
+
+/* Segmented Controls */
+function bindSegmented(containerId, onSelect) {
+  const wrap = $(containerId);
+  wrap.querySelectorAll(".seg-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      wrap.querySelectorAll(".seg-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      onSelect(btn.dataset.val || btn.dataset.vmode);
+    });
+  });
+}
+bindSegmented("modeSeg", val => { inferModeVal = val; });
+bindSegmented("resSeg", val => { imgszVal = val; });
+bindSegmented("viewModeSeg", mode => {
+  viewModeVal = mode;
+  $("stageSplit").style.display = mode === "split" ? "block" : "none";
+  $("stageDual").style.display = mode === "dual" ? "grid" : "none";
+  $("stageFocus").style.display = mode === "focus" ? "block" : "none";
+  $("vpMetaRight").textContent = mode === "split"
+    ? "左右拖动蓝色分割线可实时比对原图与热斑掩码"
+    : "点击图像可打开高清全屏检视";
+});
+
+/* Interactive Split-Curtain Slider */
+(function initSplitSlider() {
+  const stage = $("stageSplit");
+  const topImg = $("splitOriginal");
+  const handle = $("compareHandle");
+  let dragging = false;
+
+  function setPos(clientX) {
+    const rect = stage.getBoundingClientRect();
+    if (rect.width <= 0) return;
+    const pct = Math.max(2, Math.min(98, ((clientX - rect.left) / rect.width) * 100));
+    topImg.style.clipPath = `inset(0 calc(100% - ${pct}%) 0 0)`;
+    handle.style.left = pct + "%";
+  }
+
+  stage.addEventListener("mousedown", e => { dragging = true; setPos(e.clientX); });
+  window.addEventListener("mousemove", e => { if (dragging) setPos(e.clientX); });
+  window.addEventListener("mouseup", () => { dragging = false; });
+
+  stage.addEventListener("touchstart", e => { dragging = true; setPos(e.touches[0].clientX); }, { passive: true });
+  window.addEventListener("touchmove", e => { if (dragging && e.touches[0]) setPos(e.touches[0].clientX); }, { passive: true });
+  window.addEventListener("touchend", () => { dragging = false; });
+})();
+
+/* Sliders & Calibration Sync */
+$("conf").addEventListener("input", e => $("confVal").textContent = Number(e.target.value).toFixed(2));
+$("iou").addEventListener("input", e => $("iouVal").textContent = Number(e.target.value).toFixed(2));
+$("tMin").addEventListener("change", e => $("scaleMin").textContent = `${e.target.value}°C 低温背景`);
+$("tMax").addEventListener("change", e => $("scaleMax").textContent = `${e.target.value}°C 热斑核心`);
+
+/* Drag & Drop Single Upload */
+function setupDropzone(zoneId, inputId, onFiles) {
+  const dz = $(zoneId);
+  dz.addEventListener("dragover", e => { e.preventDefault(); dz.classList.add("dragover"); });
+  dz.addEventListener("dragleave", () => dz.classList.remove("dragover"));
+  dz.addEventListener("drop", e => {
+    e.preventDefault();
+    dz.classList.remove("dragover");
+    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+      $(inputId).files = e.dataTransfer.files;
+      onFiles(e.dataTransfer.files);
+    }
+  });
+}
+
+$("uploadFile").addEventListener("change", e => handleSingleFiles(e.target.files));
+setupDropzone("singleDropzone", "uploadFile", handleSingleFiles);
+
+function handleSingleFiles(files) {
+  if (files && files.length > 0) {
+    $("uploadLabel").textContent = `已载入本地图像：${files[0].name}`;
+    $("btnClearUpload").style.display = "inline-flex";
+    runSinglePredict();
+  }
+}
+
+function clearSingleUpload() {
+  $("uploadFile").value = "";
+  $("uploadLabel").textContent = "导入本地红外图像（点击或拖拽至此）";
+  $("btnClearUpload").style.display = "none";
+  runSinglePredict();
+}
+
+/* Batch Upload Dropzone */
+$("batchUploadFiles").addEventListener("change", e => handleBatchFiles(e.target.files));
+setupDropzone("batchDropzone", "batchUploadFiles", handleBatchFiles);
+
+function handleBatchFiles(files) {
+  if (files && files.length > 0) {
+    $("batchSourceMode").value = "upload";
+    toggleBatchSource();
+    $("batchFileCount").textContent = `已就绪 ${files.length} 张红外图像`;
+    $("batchDropTitle").textContent = `已选择 ${files.length} 张本地图像（点击可重选）`;
+    showToast(`已载入 ${files.length} 张本地红外图像`);
+  }
+}
+
+function toggleBatchSource() {
+  const isUp = $("batchSourceMode").value === "upload";
+  $("batchBuiltinWrap").style.display = isUp ? "none" : "block";
+  $("batchUploadInfo").style.display = isUp ? "block" : "none";
+}
+
+/* Visual Model Cards Renderer */
+function renderModelCards() {
+  const entries = Object.entries(catalogModels);
+  $("modelCountTag").textContent = `${entries.length} 模型就绪`;
+  $("modelCards").innerHTML = entries.map(([key, info]) => {
+    const sel = key === selectedModelKey ? "selected" : "";
+    const title = info.short_name || key;
+    const badge = info.badge || "";
+    const desc = info.desc || info.arch || "";
+    return `
+      <div class="m-card ${sel}" onclick="selectModel('${key}')">
+        <div class="m-card-top">
+          <div class="m-name"><span class="m-radio"></span><span>${title}</span></div>
+          <span class="m-size">${info.size_mb} MB</span>
+        </div>
+        <div class="m-sub">
+          <span>${desc}</span>
+          <span class="m-badge-rec">${badge}</span>
+        </div>
+      </div>
+    `;
+  }).join("");
+  const cur = catalogModels[selectedModelKey];
+  if (cur && cur.intro) {
+    const tag = cur.is_ours ? "✨ 本文模型 (Ours) 简介" : "📌 基线介绍与 Ours 对比";
+    $("modelIntroBox").innerHTML = `<div style="font-weight:700;color:var(--accent-2);margin-bottom:3px;">${tag}</div><div>${cur.intro}</div>`;
+  }
+}
+
+function selectModel(key) {
+  if (!catalogModels[key]) return;
+  selectedModelKey = key;
+  renderModelCards();
+  showToast(`已切换模型：${catalogModels[key].short_name || key}`);
+  if ($("view-single").classList.contains("active")) {
+    runSinglePredict();
+  }
+}
+
+$("sampleSplit").addEventListener("change", () => {
+  populateSampleFiles($("sampleSplit").value);
+  clearSingleUpload();
+});
+$("sampleFile").addEventListener("change", () => {
+  if ($("uploadFile").files.length > 0) {
+    $("uploadFile").value = "";
+    $("uploadLabel").textContent = "导入本地红外图像（点击或拖拽至此）";
+    $("btnClearUpload").style.display = "none";
+  }
+  runSinglePredict();
+});
+
+function populateSampleFiles(split) {
+  const grp = sampleGroups.find(g => g.split === split);
+  const sel = $("sampleFile");
+  sel.innerHTML = "";
+  if (!grp) return;
+  grp.files.forEach(fn => {
+    const opt = document.createElement("option");
+    opt.value = fn;
+    opt.textContent = fn;
+    sel.appendChild(opt);
+  });
+}
+
+async function initApp() {
+  try {
+    const [hRes, sRes] = await Promise.all([
+      fetch("/health").then(r => r.json()),
+      fetch("/samples").then(r => r.json()),
+    ]);
+
+    catalogModels = hRes.models || {};
+    const keys = Object.keys(catalogModels);
+    if (keys.length > 0 && !catalogModels[selectedModelKey]) {
+      selectedModelKey = keys[0];
+    }
+    renderModelCards();
+    $("deviceBadge").textContent = `${hRes.device}`;
+
+    sampleGroups = sRes.groups || [];
+    const spSel = $("sampleSplit");
+    spSel.innerHTML = "";
+    sampleGroups.forEach(g => {
+      const opt = document.createElement("option");
+      opt.value = g.split;
+      opt.textContent = g.label;
+      spSel.appendChild(opt);
+    });
+    if (sampleGroups.length > 0) {
+      populateSampleFiles(sampleGroups[0].split);
+      const rich = sampleGroups[0].files.find(f => f.includes("0068_T")) || sampleGroups[0].files[0];
+      $("sampleFile").value = rich;
+      runSinglePredict();
+    }
+  } catch (err) {
+    $("deviceBadge").textContent = "服务连接异常";
+  }
+}
+
+/* ================= SINGLE FRAME PREDICTION ================= */
+async function runSinglePredict() {
+  const btn = $("btnRunSingle");
+  btn.disabled = true;
+  $("scanOverlay").classList.add("active");
+  try {
+    const fd = new FormData();
+    const up = $("uploadFile").files[0];
+    if (up) {
+      fd.append("file", up);
+    } else {
+      fd.append("sample_split", $("sampleSplit").value);
+      fd.append("sample_name", $("sampleFile").value);
+    }
+    fd.append("model_key", selectedModelKey);
+    fd.append("conf", $("conf").value);
+    fd.append("iou", $("iou").value);
+    fd.append("imgsz", imgszVal);
+    fd.append("use_sahi", inferModeVal === "sahi" ? "true" : "false");
+    fd.append("use_clahe", $("useClahe").checked ? "true" : "false");
+    fd.append("t_min_c", $("tMin").value);
+    fd.append("t_max_c", $("tMax").value);
+    fd.append("show_masks", $("showMasks").checked ? "true" : "false");
+    fd.append("show_boxes", $("showBoxes").checked ? "true" : "false");
+    fd.append("show_labels", $("showLabels").checked ? "true" : "false");
+
+    const res = await fetch("/predict", { method: "POST", body: fd });
+    if (!res.ok) throw new Error(await res.text());
+    const data = await res.json();
+    lastSingleResponse = data;
+    activeSevFilter = "ALL";
+    renderSingleResult(data);
+  } catch (err) {
+    showToast("诊断异常：" + err.message);
+  } finally {
+    btn.disabled = false;
+    $("scanOverlay").classList.remove("active");
+  }
+}
+
+function buildHealthRingSvg(score) {
+  const col = score >= 85 ? "#10b981" : (score >= 60 ? "#f59e0b" : "#f43f5e");
+  const r = 24, c = 2 * Math.PI * r;
+  const dash = (Math.max(0, Math.min(100, score)) / 100) * c;
+  return `
+    <svg width="60" height="60" viewBox="0 0 60 60">
+      <circle cx="30" cy="30" r="${r}" fill="none" stroke="rgba(148,163,184,0.18)" stroke-width="6"/>
+      <circle cx="30" cy="30" r="${r}" fill="none" stroke="${col}" stroke-width="6" stroke-linecap="round"
+        stroke-dasharray="${dash} ${c}" transform="rotate(-90 30 30)"/>
+      <text x="30" y="34" text-anchor="middle" font-size="13" font-weight="800" fill="${col}">${Math.round(score)}</text>
+    </svg>
+  `;
+}
+
+function renderSingleResult(data) {
+  const an = data.analysis;
+  const mt = data.meta;
+  const cnt = an.severity_counts;
+  const scoreColor = an.health_score >= 85 ? "#10b981" : (an.health_score >= 60 ? "#f59e0b" : "#f43f5e");
+  const tot = Math.max(1, cnt.total);
+
+  $("singleKpis").innerHTML = `
+    <div class="kpi-card" style="--kpi-accent:${scoreColor};">
+      <div>
+        <div class="kpi-lbl">光伏组件区健康指数</div>
+        <div class="kpi-num" style="color:${scoreColor};">${an.health_score} <span style="font-size:13px;font-weight:600;color:var(--text-muted);">/ 100</span></div>
+        <div class="kpi-sub">${an.station_status}</div>
+      </div>
+      ${buildHealthRingSvg(an.health_score)}
+    </div>
+
+    <div class="kpi-card" style="--kpi-accent:var(--accent);">
+      <div style="width:100%;">
+        <div class="kpi-lbl">检出异常热斑总数</div>
+        <div class="kpi-num">${cnt.total} <span style="font-size:13px;font-weight:600;color:var(--text-muted);">处</span></div>
+        <div class="sev-mini-bar">
+          <div style="width:${(cnt.L3/tot)*100}%;background:var(--l3);"></div>
+          <div style="width:${(cnt.L2/tot)*100}%;background:var(--l2);"></div>
+          <div style="width:${(cnt.L1/tot)*100}%;background:var(--l1);"></div>
+        </div>
+        <div class="kpi-sub" style="margin-top:4px;">高危 ${cnt.L3} · 中危 ${cnt.L2} · 轻度 ${cnt.L1}</div>
+      </div>
+    </div>
+
+    <div class="kpi-card" style="--kpi-accent:#f97316;">
+      <div>
+        <div class="kpi-lbl">最大局部相对温升</div>
+        <div class="kpi-num" style="color:#fb923c;">+${an.max_est_delta_temp_c} <span style="font-size:14px;">°C</span></div>
+        <div class="kpi-sub">温区标定 ${an.calibration_temp_range_c[0]}°C ~ ${an.calibration_temp_range_c[1]}°C</div>
+      </div>
+    </div>
+
+    <div class="kpi-card" style="--kpi-accent:#8b5cf6;">
+      <div>
+        <div class="kpi-lbl">有效光伏阵面覆盖率</div>
+        <div class="kpi-num">${an.panel_coverage_pct}<span style="font-size:14px;">%</span></div>
+        <div class="kpi-sub">故障面积比 ${an.defect_to_panel_ratio_pct}%</div>
+      </div>
+    </div>
+
+    <div class="kpi-card" style="--kpi-accent:#10b981;">
+      <div>
+        <div class="kpi-lbl">推理耗时与引擎</div>
+        <div class="kpi-num" style="color:var(--accent-2);">${mt.latency_ms} <span style="font-size:13px;">ms</span></div>
+        <div class="kpi-sub">${mt.backend.toUpperCase()} · ${mt.model_size_mb} MB</div>
+      </div>
+    </div>
+  `;
+
+  if (data.original_b64) {
+    const origSrc = "data:image/jpeg;base64," + data.original_b64;
+    $("splitOriginal").src = origSrc;
+    $("imgOriginal").src = origSrc;
+  }
+  if (data.overlay_b64) {
+    const ovSrc = "data:image/jpeg;base64," + data.overlay_b64;
+    $("splitOverlay").src = ovSrc;
+    $("imgOverlay").src = ovSrc;
+    $("focusOverlay").src = ovSrc;
+  }
+
+  $("vpMetaLeft").textContent = `图像：${mt.filename} (${an.image_size[0]}×${an.image_size[1]}) ｜ 模型：${mt.model_name} ｜ 模式：${mt.infer_mode}`;
+
+  renderFilteredHotspots();
+}
+
+function setSevFilter(code) {
+  activeSevFilter = code;
+  renderFilteredHotspots();
+}
+
+function renderFilteredHotspots() {
+  if (!lastSingleResponse) return;
+  const an = lastSingleResponse.analysis;
+  const cnt = an.severity_counts;
+  const allSpots = an.hotspots || [];
+  const allCrops = lastSingleResponse.crops || [];
+
+  const filters = [
+    { code: "ALL", label: `全部 (${cnt.total})` },
+    { code: "L3", label: `🔴 L3 高危 (${cnt.L3})` },
+    { code: "L2", label: `🔵 L2 中危 (${cnt.L2})` },
+    { code: "L1", label: `🟢 L1 轻度 (${cnt.L1})` },
+  ];
+  $("sevFilterBar").innerHTML = filters.map(f =>
+    `<button class="f-pill ${activeSevFilter === f.code ? 'active' : ''}" onclick="setSevFilter('${f.code}')">${f.label}</button>`
+  ).join("");
+
+  const filteredSpots = activeSevFilter === "ALL" ? allSpots : allSpots.filter(s => s.severity_code === activeSevFilter);
+  const filteredCrops = activeSevFilter === "ALL" ? allCrops : allCrops.filter(c => c.severity_code === activeSevFilter);
+
+  if (allCrops.length > 0) {
+    $("cropsCard").style.display = "block";
+    $("cropsGrid").innerHTML = filteredCrops.length > 0
+      ? filteredCrops.slice(0, 12).map(c => `
+          <div class="crop-card" onclick="openHotspotDetail(${c.id})">
+            <img src="data:image/jpeg;base64,${c.image_b64}" alt="热斑特写"/>
+            <div class="crop-body">
+              <div class="crop-top">
+                <span class="sev-badge sev-${c.severity_code}">#${c.id} ${c.severity_level}</span>
+                <b style="color:#fb923c;">+${c.est_delta_temp_c}°C</b>
+              </div>
+              <div class="crop-sub">
+                <span>${c.fault_pattern}</span>
+                <span>置信度 ${c.confidence.toFixed(2)}</span>
+              </div>
+            </div>
+          </div>
+        `).join("")
+      : `<div style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:18px;">该等级下暂无热斑项</div>`;
+  } else {
+    $("cropsCard").style.display = "none";
+  }
+
+  if (filteredSpots.length === 0) {
+    $("hotspotTbody").innerHTML = allSpots.length === 0
+      ? `<tr><td colspan="8" style="text-align:center;color:#10b981;font-weight:700;padding:24px;">✅ 当前红外帧未检出异常发热点，组件表面温度分布均匀</td></tr>`
+      : `<tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:20px;">当前筛选等级（${activeSevFilter}）无匹配记录</td></tr>`;
+  } else {
+    $("hotspotTbody").innerHTML = filteredSpots.map(h => `
+      <tr onclick="openHotspotDetail(${h.id})" title="点击查看热斑显微详情">
+        <td><b>#${h.id}</b></td>
+        <td><span class="sev-badge sev-${h.severity_code}">${h.severity_level}</span></td>
+        <td style="font-weight:600;">${h.fault_pattern}</td>
+        <td>${(h.confidence * 100).toFixed(1)}%</td>
+        <td>${h.area_px} px²</td>
+        <td>${h.est_peak_temp_c} °C</td>
+        <td><b style="color:#fb923c;">+${h.est_delta_temp_c} °C</b> <span style="color:var(--text-muted);">(Z=${h.thermal_zscore})</span></td>
+        <td style="color:var(--text-sec);">${h.maintenance_advice}</td>
+      </tr>
+    `).join("");
+  }
+}
+
+function openHotspotDetail(spotId) {
+  if (!lastSingleResponse) return;
+  const spot = (lastSingleResponse.analysis.hotspots || []).find(s => s.id === spotId);
+  if (!spot) return;
+  const crop = (lastSingleResponse.crops || []).find(c => c.id === spotId);
+
+  $("detailContent").innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span class="sev-badge sev-${spot.severity_code}" style="font-size:13px;padding:4px 12px;">#${spot.id} ${spot.severity_level}</span>
+        <b style="font-size:16px;">${spot.fault_pattern}</b>
+      </div>
+      <button class="btn-ghost" onclick="$('detailModal').classList.remove('open')">关闭 ✕</button>
+    </div>
+    ${crop ? `<img src="data:image/jpeg;base64,${crop.image_b64}" style="width:100%;border-radius:10px;border:1px solid var(--border);"/>
+    <div style="font-size:11.5px;color:var(--text-muted);text-align:center;margin-top:4px;">左：原始红外局部放大 + 实例分割轮廓 ｜ 右：局部归一化热梯度分布</div>` : ""}
+    <div class="detail-grid">
+      <div class="d-stat"><div class="k">峰值估算温度</div><div class="v">${spot.est_peak_temp_c} °C</div></div>
+      <div class="d-stat"><div class="k">局部相对温升 (ΔT)</div><div class="v" style="color:#fb923c;">+${spot.est_delta_temp_c} °C</div></div>
+      <div class="d-stat"><div class="k">局部热显著度 (Z值)</div><div class="v">${spot.thermal_zscore}</div></div>
+      <div class="d-stat"><div class="k">掩码像素面积</div><div class="v">${spot.area_px} px²</div></div>
+      <div class="d-stat"><div class="k">AI 检出置信度</div><div class="v">${(spot.confidence * 100).toFixed(1)}%</div></div>
+      <div class="d-stat"><div class="k">定位坐标 [x1,y1,x2,y2]</div><div class="v" style="font-size:12px;">[${spot.bbox.join(", ")}]</div></div>
+    </div>
+    <div style="background:var(--bg-input);border:1px solid var(--border);border-radius:10px;padding:11px 14px;font-size:13px;">
+      <b>🔧 运维检修建议：</b> ${spot.maintenance_advice}
+    </div>
+  `;
+  $("detailModal").classList.add("open");
+}
+
+function downloadReport(kind) {
+  if (!lastSingleResponse || !lastSingleResponse.reports) return;
+  const content = lastSingleResponse.reports[kind];
+  const stem = (lastSingleResponse.meta.filename || "pv_report").replace(/\.[^.]+$/, "");
+  const mime = { json: "application/json", csv: "text/csv;charset=utf-8", html: "text/html;charset=utf-8" }[kind];
+  const blob = new Blob([kind === "csv" ? "\uFEFF" + content : content], { type: mime });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `${stem}_巡检报告.${kind}`;
+  a.click();
+  showToast(`已导出 ${kind.toUpperCase()} 巡检报告`);
+}
+
+function previewHtmlReport() {
+  if (!lastSingleResponse || !lastSingleResponse.reports) return;
+  const win = window.open("", "_blank");
+  if (win) {
+    win.document.write(lastSingleResponse.reports.html);
+    win.document.close();
+  }
+}
+
+/* ================= BATCH PATROL INSPECTION ================= */
+async function runBatchPredict() {
+  const btn = $("btnRunBatch");
+  const mode = $("batchSourceMode").value;
+  const fd = new FormData();
+
+  if (mode === "upload") {
+    const flist = $("batchUploadFiles").files;
+    if (!flist || flist.length === 0) {
+      showToast("请先点击虚线框批量选择本地红外图像！");
+      return;
+    }
+    for (let i = 0; i < flist.length; i++) fd.append("files", flist[i]);
+  } else {
+    fd.append("split", $("batchSplit").value);
+  }
+
+  fd.append("model_key", selectedModelKey);
+  fd.append("conf", $("conf").value);
+  fd.append("iou", $("iou").value);
+  fd.append("imgsz", imgszVal);
+  fd.append("use_sahi", inferModeVal === "sahi" ? "true" : "false");
+  fd.append("use_clahe", $("useClahe").checked ? "true" : "false");
+  fd.append("t_min_c", $("tMin").value);
+  fd.append("t_max_c", $("tMax").value);
+
+  btn.disabled = true;
+  btn.textContent = "⏳ 航次分析中...";
+  try {
+    const res = await fetch("/predict_batch", { method: "POST", body: fd });
+    if (!res.ok) throw new Error(await res.text());
+    const data = await res.json();
+    lastBatchCsv = data.csv_report || "";
+    $("btnBatchCsv").style.display = "inline-flex";
+
+    const s = data.summary;
+    const sc = s.severity_counts;
+    const scoreColor = s.avg_health_score >= 85 ? "#10b981" : (s.avg_health_score >= 60 ? "#f59e0b" : "#f43f5e");
+
+    $("batchKpis").innerHTML = `
+      <div class="kpi-card" style="--kpi-accent:${scoreColor};">
+        <div>
+          <div class="kpi-lbl">航次平均健康评分</div>
+          <div class="kpi-num" style="color:${scoreColor};">${s.avg_health_score}</div>
+          <div class="kpi-sub">${data.source_label}</div>
+        </div>
+        ${buildHealthRingSvg(s.avg_health_score)}
+      </div>
+      <div class="kpi-card" style="--kpi-accent:var(--accent);">
+        <div>
+          <div class="kpi-lbl">已巡检航拍总帧数</div>
+          <div class="kpi-num">${s.total_frames} <span style="font-size:13px;">帧</span></div>
+          <div class="kpi-sub">含故障帧 ${s.abnormal_frames} 帧 (${s.abnormal_rate_pct}%)</div>
+        </div>
+      </div>
+      <div class="kpi-card" style="--kpi-accent:var(--l3);">
+        <div>
+          <div class="kpi-lbl">累计检出热斑总数</div>
+          <div class="kpi-num">${sc.total} <span style="font-size:13px;">处</span></div>
+          <div class="kpi-sub">L3 高危 ${sc.L3} · L2 中危 ${sc.L2} · L1 轻度 ${sc.L1}</div>
+        </div>
+      </div>
+      <div class="kpi-card" style="--kpi-accent:#f59e0b;">
+        <div>
+          <div class="kpi-lbl">异常帧检出占比</div>
+          <div class="kpi-num" style="color:#fbbf24;">${s.abnormal_rate_pct}<span style="font-size:14px;">%</span></div>
+          <div class="kpi-sub">优先检修高危帧</div>
+        </div>
+      </div>
+      <div class="kpi-card" style="--kpi-accent:#10b981;">
+        <div>
+          <div class="kpi-lbl">平均批处理吞吐</div>
+          <div class="kpi-num" style="color:var(--accent-2);">${s.fps} <span style="font-size:13px;">FPS</span></div>
+          <div class="kpi-sub">${s.avg_latency_ms} ms / 帧</div>
+        </div>
+      </div>
+    `;
+
+    $("batchChartsRow").style.display = "grid";
+    $("batchPieSvg").innerHTML = renderDonutSvg([
+      { label: "L3 高危热斑", value: sc.L3, color: "#f43f5e" },
+      { label: "L2 中危热斑", value: sc.L2, color: "#0ea5e9" },
+      { label: "L1 轻度异常", value: sc.L1, color: "#10b981" },
+    ]);
+    $("batchBarSvg").innerHTML = renderStackedFrameBarSvg(data.frames);
+
+    if (data.top_risk_gallery && data.top_risk_gallery.length > 0) {
+      $("batchGalleryCard").style.display = "block";
+      $("batchGallery").innerHTML = data.top_risk_gallery.map(g => `
+        <div class="risk-card">
+          <img src="data:image/jpeg;base64,${g.thumb_b64}" onclick="openModal(this.src)" alt="${g.filename}"/>
+          <div class="risk-foot">
+            <div style="overflow:hidden;">
+              <div style="font-weight:700;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${g.filename}</div>
+              <div style="font-size:11.5px;color:var(--text-sec);">健康分 <b>${g.health_score}</b> · 热斑 <b>${g.total}</b> (高危 ${g.L3})</div>
+            </div>
+            ${g.split ? `<button class="btn-ghost" style="padding:5px 10px;font-size:11.5px;flex-shrink:0;" onclick="jumpToSingle('${g.split}','${g.filename}')">精查 →</button>` : ""}
+          </div>
+        </div>
+      `).join("");
+    } else {
+      $("batchGalleryCard").style.display = "none";
+    }
+
+    $("batchTableCard").style.display = "block";
+    $("batchTbody").innerHTML = data.frames.map((f, i) => `
+      <tr>
+        <td><b>#${i + 1}</b></td>
+        <td style="font-family:monospace;font-size:12px;">${f.filename}</td>
+        <td><b>${f.health_score}</b></td>
+        <td>${f.station_status}</td>
+        <td><b>${f.total}</b></td>
+        <td style="color:var(--l3);font-weight:700;">${f.L3}</td>
+        <td style="color:var(--l2);font-weight:700;">${f.L2}</td>
+        <td style="color:var(--l1);font-weight:700;">${f.L1}</td>
+        <td style="color:#fb923c;font-weight:600;">+${f.max_delta_c} °C</td>
+        <td>${f.latency_ms} ms</td>
+      </tr>
+    `).join("");
+
+    showToast(`航次巡检完成：共扫描 ${s.total_frames} 帧，检出 ${sc.total} 处热斑`);
+  } catch (err) {
+    showToast("批量巡检失败：" + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "🛰️ 启动航次巡检";
+  }
+}
+
+function jumpToSingle(split, filename) {
+  document.querySelector('[data-view="view-single"]').click();
+  $("uploadFile").value = "";
+  $("uploadLabel").textContent = "导入本地红外图像（点击或拖拽至此）";
+  $("btnClearUpload").style.display = "none";
+  $("sampleSplit").value = split;
+  populateSampleFiles(split);
+  $("sampleFile").value = filename;
+  runSinglePredict();
+}
+
+function downloadBatchCsv() {
+  if (!lastBatchCsv) return;
+  const blob = new Blob(["\uFEFF" + lastBatchCsv], { type: "text/csv;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "光伏航次批量巡检工单.csv";
+  a.click();
+  showToast("已导出批量运维工单 CSV");
+}
+
+/* ================= SELF-CONTAINED SVG CHARTS ================= */
+function renderDonutSvg(items) {
+  const total = items.reduce((a, b) => a + b.value, 0);
+  if (total === 0) return '<div style="padding:40px;text-align:center;color:var(--text-muted);">本航次所有组件运行正常，未检出异常热斑</div>';
+  const r = 64, cx = 105, cy = 96, c = 2 * Math.PI * r;
+  let offset = 0;
+  const segs = items.map(it => {
+    const dash = (it.value / total) * c;
+    const el = `<circle r="${r}" cx="${cx}" cy="${cy}" fill="transparent" stroke="${it.color}" stroke-width="22" stroke-dasharray="${dash} ${c - dash}" stroke-dashoffset="${-offset}" transform="rotate(-90 ${cx} ${cy})"/>`;
+    offset += dash;
+    return el;
+  }).join("");
+  const legend = items.map((it, i) => `
+    <g transform="translate(208, ${46 + i * 34})">
+      <rect width="12" height="12" rx="3" fill="${it.color}"/>
+      <text x="20" y="10.5" font-size="12.5" fill="var(--text)">${it.label}：<tspan font-weight="800">${it.value}</tspan> (${(100*it.value/total).toFixed(1)}%)</text>
+    </g>
+  `).join("");
+  return `<svg viewBox="0 0 410 192" width="100%" height="192">
+    ${segs}
+    <text x="${cx}" y="${cy - 2}" text-anchor="middle" font-size="22" font-weight="800" fill="var(--text)">${total}</text>
+    <text x="${cx}" y="${cy + 15}" text-anchor="middle" font-size="11" fill="var(--text-muted)">热斑总数</text>
+    ${legend}
+  </svg>`;
+}
+
+function renderStackedFrameBarSvg(frames) {
+  const w = 460, h = 192, padL = 34, padB = 26, padT = 16;
+  const maxVal = Math.max(1, ...frames.map(f => f.total));
+  const step = (w - padL - 12) / Math.max(1, frames.length);
+  const bw = Math.max(8, Math.min(26, step - 5));
+  const chartH = h - padB - padT;
+  const bars = frames.map((f, i) => {
+    const x = padL + i * step + (step - bw) / 2;
+    let yCur = h - padB;
+    const rects = [
+      { v: f.L1, col: "#10b981" },
+      { v: f.L2, col: "#0ea5e9" },
+      { v: f.L3, col: "#f43f5e" },
+    ].map(s => {
+      const sh = (s.v / maxVal) * chartH;
+      yCur -= sh;
+      return sh > 0 ? `<rect x="${x}" y="${yCur}" width="${bw}" height="${sh}" fill="${s.col}" rx="2"/>` : "";
+    }).join("");
+    return `${rects}<text x="${x + bw/2}" y="${h - 8}" text-anchor="middle" font-size="10" fill="var(--text-muted)">#${i + 1}</text>`;
+  }).join("");
+  return `<svg viewBox="0 0 ${w} ${h}" width="100%" height="192">
+    <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${h - padB}" stroke="var(--border)"/>
+    <line x1="${padL}" y1="${h - padB}" x2="${w - 8}" y2="${h - padB}" stroke="var(--border)"/>
+    <text x="${padL - 6}" y="${padT + 8}" text-anchor="end" font-size="10" fill="var(--text-muted)">${maxVal}</text>
+    <text x="${padL - 6}" y="${h - padB}" text-anchor="end" font-size="10" fill="var(--text-muted)">0</text>
+    ${bars}
+  </svg>`;
+}
+
+initApp();
+</script>
+</body>
+</html>

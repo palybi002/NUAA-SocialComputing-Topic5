@@ -1,0 +1,6 @@
+# 完整版依赖（可选：含 NVIDIA GPU PyTorch 加速与训练支持）
+-r requirements-lite.txt
+torch>=2.2.0
+torchvision>=0.17.0
+ultralytics>=8.3.0
+pyyaml>=6.0

@@ -1,0 +1,57 @@
+# PV-TinySeg-YOLO: Lightweight Micro-Hotspot Instance Segmentation Architecture
+# Tailored for UAV Infrared PV Inspection (97.9% targets < 32x32 px, 62.3% < 16x16 px, 0% >= 64x64 px)
+#
+# Key architectural differentiations vs standard YOLO11-seg:
+#   1. Adds high-resolution P2/4 micro-hotspot detection & segmentation head (4x mask proto density).
+#   2. Prunes the redundant heavy P5/32 detection head & neck branch (zero large targets in aerial PV IR).
+#   3. Embeds ThermalCoordAtt (Dual Mean+Max Coordinate Attention + Local Thermal High-Pass Residual)
+#      before each segmentation scale to encode orthogonal PV array grids and suppress mounting-post FPs.
+#   4. Preserves YOLO11n backbone layers 0..10 so 100% of COCO pretrained backbone weights transfer cleanly.
+
+nc: 1
+scales:
+  # [depth, width, max_channels]
+  n: [0.50, 0.25, 1024]
+
+backbone:
+  # [from, repeats, module, args]
+  - [-1, 1, Conv, [64, 3, 2]]           # 0-P1/2  (16 ch)
+  - [-1, 1, Conv, [128, 3, 2]]          # 1-P2/4  (32 ch)
+  - [-1, 2, C3k2, [256, False, 0.25]]   # 2-P2/4  (64 ch) -> rich micro-hotspot features
+  - [-1, 1, Conv, [256, 3, 2]]          # 3-P3/8  (64 ch)
+  - [-1, 2, C3k2, [512, False, 0.25]]   # 4-P3/8  (128 ch)
+  - [-1, 1, Conv, [512, 3, 2]]          # 5-P4/16 (128 ch)
+  - [-1, 2, C3k2, [512, True]]          # 6-P4/16 (128 ch)
+  - [-1, 1, Conv, [1024, 3, 2]]         # 7-P5/32 (256 ch)
+  - [-1, 2, C3k2, [1024, True]]         # 8-P5/32 (256 ch)
+  - [-1, 1, SPPF, [1024, 5]]            # 9       (256 ch) -> multi-scale global thermal context
+  - [-1, 2, C2PSA, [1024]]              # 10      (256 ch) -> global spatial self-attention
+
+head:
+  # Top-down FPN: P5 -> P4 -> P3 -> P2
+  - [-1, 1, nn.Upsample, [None, 2, "nearest"]]  # 11 (P4/16, 256 ch)
+  - [[-1, 6], 1, Concat, [1]]                   # 12 (384 ch)
+  - [-1, 2, C3k2, [512, False]]                 # 13 (128 ch, P4 top-down)
+
+  - [-1, 1, nn.Upsample, [None, 2, "nearest"]]  # 14 (P3/8, 128 ch)
+  - [[-1, 4], 1, Concat, [1]]                   # 15 (256 ch)
+  - [-1, 2, C3k2, [256, False]]                 # 16 (64 ch, P3 top-down)
+
+  - [-1, 1, nn.Upsample, [None, 2, "nearest"]]  # 17 (P2/4, 64 ch)
+  - [[-1, 2], 1, Concat, [1]]                   # 18 (128 ch)
+  - [-1, 2, C3k2, [128, False]]                 # 19 (32 ch, P2 fused)
+  - [-1, 1, ThermalCoordAtt, [32, 4]]           # 20 (32 ch, P2/4-micro output)
+
+  # Bottom-up PAN: P2 -> P3 -> P4 (P5 detection branch intentionally pruned!)
+  - [-1, 1, Conv, [128, 3, 2]]                  # 21 (32 ch, stride 8)
+  - [[-1, 16], 1, Concat, [1]]                  # 22 (96 ch)
+  - [-1, 2, C3k2, [256, False]]                 # 23 (64 ch)
+  - [-1, 1, ThermalCoordAtt, [64, 8]]           # 24 (64 ch, P3/8-small output)
+
+  - [-1, 1, Conv, [256, 3, 2]]                  # 25 (64 ch, stride 16)
+  - [[-1, 13], 1, Concat, [1]]                  # 26 (192 ch)
+  - [-1, 2, C3k2, [512, False]]                 # 27 (128 ch)
+  - [-1, 1, ThermalCoordAtt, [128, 16]]         # 28 (128 ch, P4/16-medium output)
+
+  # Micro-to-Medium Instance Segmentation Head (P2/4, P3/8, P4/16)
+  - [[20, 24, 28], 1, Segment, [nc, 32, 128]]   # 29 Segment(P2, P3, P4)

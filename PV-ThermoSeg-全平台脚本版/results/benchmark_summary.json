@@ -1,0 +1,146 @@
+{
+  "dataset": {
+    "name": "Topic 5 UAV Infrared PV Hotspot Segmentation (rb-seg)",
+    "train_images": 88,
+    "val_images": 12,
+    "train_instances": 523,
+    "val_instances": 99,
+    "small_object_ratio_pct": 97.9,
+    "ultra_tiny_ratio_pct": 62.3,
+    "large_object_ratio_pct": 0.0,
+    "median_size_px": [
+      13.9,
+      13.9
+    ],
+    "imgsz": 1280
+  },
+  "models": [
+    {
+      "key": "baseline_yolo11s",
+      "label": "Baseline: YOLO11s-seg (best.pt)",
+      "params_m": 10.083,
+      "size_mb": 19.74,
+      "gflops": 33.19,
+      "latency_ms": 17.72,
+      "fps": 56.4,
+      "precision": 0.8438,
+      "recall": 0.7172,
+      "box_p": 0.8565,
+      "box_r": 0.7273,
+      "box_map50": 0.8316,
+      "box_map50_95": 0.3855,
+      "mask_p": 0.8438,
+      "mask_r": 0.7172,
+      "mask_map50": 0.8121,
+      "mask_map50_95": 0.3237
+    },
+    {
+      "key": "yolo11n_vanilla",
+      "label": "Ablation: Vanilla YOLO11n-seg",
+      "params_m": 2.858,
+      "size_mb": 5.93,
+      "gflops": 9.85,
+      "latency_ms": 19.23,
+      "fps": 52.0,
+      "precision": 0.81,
+      "recall": 0.7754,
+      "box_p": 0.802,
+      "box_r": 0.7677,
+      "box_map50": 0.8287,
+      "box_map50_95": 0.4066,
+      "mask_p": 0.81,
+      "mask_r": 0.7754,
+      "mask_map50": 0.8282,
+      "mask_map50_95": 0.3299
+    },
+    {
+      "key": "pv_tinyseg",
+      "label": "Ours: PV-TinySeg-YOLO (P2+CoordAtt)",
+      "params_m": 2.067,
+      "size_mb": 5.05,
+      "gflops": 14.28,
+      "latency_ms": 20.64,
+      "fps": 48.4,
+      "precision": 0.6858,
+      "recall": 0.8598,
+      "box_p": 0.6881,
+      "box_r": 0.8586,
+      "box_map50": 0.8357,
+      "box_map50_95": 0.3902,
+      "mask_p": 0.6858,
+      "mask_r": 0.8598,
+      "mask_map50": 0.8292,
+      "mask_map50_95": 0.3322
+    }
+  ],
+  "robustness": {
+    "洁净原图 (Clean)": {
+      "Baseline: YOLO11s-seg (best.pt)": {
+        "box_map50": 0.8316,
+        "mask_map50": 0.8121,
+        "mask_r": 0.7172
+      },
+      "Ablation: Vanilla YOLO11n-seg": {
+        "box_map50": 0.8287,
+        "mask_map50": 0.8282,
+        "mask_r": 0.7754
+      },
+      "Ours: PV-TinySeg-YOLO (P2+CoordAtt)": {
+        "box_map50": 0.8357,
+        "mask_map50": 0.8292,
+        "mask_r": 0.8598
+      }
+    },
+    "热噪声 (Noise σ=18)": {
+      "Baseline: YOLO11s-seg (best.pt)": {
+        "box_map50": 0.4549,
+        "mask_map50": 0.4381,
+        "mask_r": 0.3535
+      },
+      "Ablation: Vanilla YOLO11n-seg": {
+        "box_map50": 0.1993,
+        "mask_map50": 0.183,
+        "mask_r": 0.153
+      },
+      "Ours: PV-TinySeg-YOLO (P2+CoordAtt)": {
+        "box_map50": 0.23,
+        "mask_map50": 0.1964,
+        "mask_r": 0.202
+      }
+    },
+    "雾霾低对比 (Low Contrast)": {
+      "Baseline: YOLO11s-seg (best.pt)": {
+        "box_map50": 0.774,
+        "mask_map50": 0.7648,
+        "mask_r": 0.5657
+      },
+      "Ablation: Vanilla YOLO11n-seg": {
+        "box_map50": 0.7754,
+        "mask_map50": 0.7826,
+        "mask_r": 0.7273
+      },
+      "Ours: PV-TinySeg-YOLO (P2+CoordAtt)": {
+        "box_map50": 0.8068,
+        "mask_map50": 0.7972,
+        "mask_r": 0.798
+      }
+    },
+    "航拍抖动模糊 (Motion Blur)": {
+      "Baseline: YOLO11s-seg (best.pt)": {
+        "box_map50": 0.8083,
+        "mask_map50": 0.7833,
+        "mask_r": 0.697
+      },
+      "Ablation: Vanilla YOLO11n-seg": {
+        "box_map50": 0.7991,
+        "mask_map50": 0.7919,
+        "mask_r": 0.697
+      },
+      "Ours: PV-TinySeg-YOLO (P2+CoordAtt)": {
+        "box_map50": 0.7729,
+        "mask_map50": 0.7591,
+        "mask_r": 0.7677
+      }
+    }
+  }
+}
