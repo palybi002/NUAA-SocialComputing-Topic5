@@ -1,5 +1,5 @@
 # Dataset configuration for Topic 5 UAV Infrared PV Hotspot Instance Segmentation (rb-seg)
-path: /home/ubuntu/shwork/dataset/rb-seg
+path: ../dataset/rb-seg
 train: images/train
 val: images/val
 

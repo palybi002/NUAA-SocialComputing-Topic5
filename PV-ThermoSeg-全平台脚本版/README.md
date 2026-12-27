@@ -5,4 +5,4 @@
 - **完整启动与界面使用说明**：请查阅同级目录下的 **[`../使用说明.md`](../使用说明.md)**。
 - **Linux / macOS 一键启动**：`./start_linux.sh`（远程无界面服务器：`./start_linux.sh --host 0.0.0.0 --port 8000 --no-browser`）
 - **Windows 一键启动**：双击 `start_windows.bat`（或直接使用同级目录免 Python 的 `PV-ThermoSeg-Windows-EXE版/PV-ThermoSeg.exe`）。
-- **实验评测数据（供报告参考）**：见 [`results/benchmark_summary.json`](results/benchmark_summary.json)。
+- **实验评测数据**：见 [`results/benchmark_summary.json`](results/benchmark_summary.json)。

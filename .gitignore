@@ -3,8 +3,11 @@
 venv/
 ENV/
 
-# Windows standalone EXE bundle (published via GitHub Releases as PV-ThermoSeg-Windows-EXE版.zip)
+# Windows standalone EXE bundle (published via GitHub Releases as PV-ThermoSeg-Windows-EXE.zip)
 /PV-ThermoSeg-Windows-EXE版/
+
+# Raw dataset archive (unzipped dataset/rb-seg/ is tracked directly)
+/课题5数据集.zip
 
 # Python bytecode & caches
 __pycache__/
